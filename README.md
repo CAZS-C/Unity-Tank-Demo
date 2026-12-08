@@ -28,7 +28,44 @@
 ![GamePanel](Assets/Screenshots/ugui_verify_gamepanel.png)
 ![HPSlider](Assets/Screenshots/ugui_hp_slider.png)
 
-## 目录结构
+## 项目结构说明
+
+### 核心模块
+
+| 路径 | 职责 | 关键类型 |
+|---|---|---|
+| `Scripts/实践小项目/Game/GameScene/Object` | 战斗单位：受伤、死亡、开火的公共流程 | `TankBaseObj`（抽象基类）、`PlayerObj`、`MonsterObject`、`MonsterTower` |
+| `.../Game/GameScene/weapon` | 武器与子弹：射速、散射、多发射点 | `WeaponObj`、`BulletObj` |
+| `.../Game/GameScene/Effect` | 死亡溶解表现 | `DissolveEffect` |
+| `.../Game/GameScene/UI` | 战斗内界面：血量、失败、退出 | `GamePanel`、`LosePanel`、`QuitPanel` |
+| `.../Game/BeginScene` | 开始界面与设置 | `BeginPanel`、`SettingPanel`、`BasePanel`、`BKMusic` |
+| `.../Game/Data` | 游戏数据与音乐配置 | `GameDataMgr`、`MusicData` |
+| `Scripts/PlayerPrefsDataMgr` | 本地存档：反射递归读写 `List` / `Dictionary`，int 加密 | `PlayerPrefsDataMgr` |
+| `Scripts/实践小项目/CustomGUI` | 自研 UI 控件框架，用 C# 事件解耦逻辑与表现 | `CustomGUIControl` 基类 + Button / Label / Slider / Toggle / Input / Texture |
+| `Assets/Shaders` | 坦克溶解 Shader | `DissolveTank.shader` |
+| `Assets/VFX` | 枪口火焰粒子 | `MuzzleFlash.vfx` |
+
+### 场景流程
+
+```
+BeginScene（开始 / 设置 / 音效）
+        │  开始游戏
+        ▼
+GameScene（战斗）
+        ├─ PlayerObj + WeaponObj：移动、瞄准、开火
+        ├─ MonsterObject / MonsterTower：追击、射击、掉落
+        ├─ GamePanel：血量、分数、暂停
+        └─ 死亡 → DissolveEffect → LosePanel
+```
+
+### 设计要点
+
+1. **战斗逻辑集中在基类**：`TankBaseObj` 定义受伤、死亡、开火的模板流程，子类只覆写差异部分，避免玩家和怪物两份重复代码。
+2. **UI 与逻辑解耦**：`CustomGUI` 通过 C# 事件把点击、拖拽、数值变化暴露给业务层，面板只负责订阅。
+3. **存档与配置分离**：`PlayerPrefsDataMgr` 负责序列化细节，`GameDataMgr` 只关心游戏数据本身。
+4. **表现层可替换**：溶解效果由 Shader 参数驱动，替换材质不影响死亡流程。
+
+### 目录总览
 
 ```
 Assets/
