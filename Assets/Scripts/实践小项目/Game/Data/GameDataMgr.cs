@@ -2,19 +2,21 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class GameDataMgr : MonoBehaviour
+// çº¯ C# å•ä¾‹ï¼šæ•°æ®ç®¡ç†ä¸ä¾èµ–åœºæ™¯ç”Ÿå‘½å‘¨æœŸã€‚
+// ä¸ç»§æ‰¿ MonoBehaviourï¼Œé¿å…ä½¿ç”¨ new åˆ›å»º MonoBehaviour æ—¶ Unity è¾“å‡ºè­¦å‘Šã€‚
+public class GameDataMgr
 {
     private static GameDataMgr instance = new GameDataMgr();
     public static GameDataMgr Instance { get => instance; }
 
-    //ÒôÐ§Êý¾Ý¶ÔÏó
+    //ï¿½ï¿½Ð§ï¿½ï¿½ï¿½Ý¶ï¿½ï¿½ï¿½
     public MusicData musicData;
 
     private GameDataMgr()
     {
-        //¿ÉÒÔÈ¥³õÊ¼»¯ ÓÎÏ·Êý¾Ý
+        //ï¿½ï¿½ï¿½ï¿½È¥ï¿½ï¿½Ê¼ï¿½ï¿½ ï¿½ï¿½Ï·ï¿½ï¿½ï¿½ï¿½
         musicData = PlayerPrefsDataMgr.Instance.LoadData(typeof(MusicData), "Music") as MusicData;
-        //Èç¹ûµÚÒ»´Î½øÈëÓÎÏ· Ã»ÓÐÒôÐ§Êý¾Ý ÄÇÃ´ËùÓÐµÄÊý¾ÝÒª²»ÊÇfalse Òª²»ÊÇ0
+        //ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½Î½ï¿½ï¿½ï¿½ï¿½ï¿½Ï· Ã»ï¿½ï¿½ï¿½ï¿½Ð§ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ã´ï¿½ï¿½ï¿½Ðµï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½false Òªï¿½ï¿½ï¿½ï¿½0
         if (!musicData.notFirst)
         {
             musicData.notFirst = true;
@@ -26,43 +28,43 @@ public class GameDataMgr : MonoBehaviour
         }
     }
 
-    //Ìá¹©Ò»Ð©API¸øÍâ²¿ ·½±ãÊý¾ÝµÄ¸Ä±ä´æ´¢
+    //ï¿½á¹©Ò»Ð©APIï¿½ï¿½ï¿½â²¿ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÝµÄ¸Ä±ï¿½æ´¢
 
-    //¿ªÆô»òÕß¹Ø±Õ±³¾°ÒôÀÖ
+    //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ß¹Ø±Õ±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     public void OpenOrCloseBKMusic(bool isOpen)
     {
         musicData.isOpenBK = isOpen;
 
         BKMusic.Instance.ChangeOpen(isOpen);
 
-        //´æ´¢¸Ä±äºóµÄÊý¾Ý
+        //ï¿½æ´¢ï¿½Ä±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         PlayerPrefsDataMgr.Instance.SaveData(musicData, "Music");
     }
 
-    //¿ªÆô»òÕß¹Ø±ÕÒôÐ§
+    //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ß¹Ø±ï¿½ï¿½ï¿½Ð§
     public void OpenOrCloseSound(bool isOpen)
     {
         musicData.isOpenSound = isOpen;
-        //´æ´¢¸Ä±äºóµÄÊý¾Ý
+        //ï¿½æ´¢ï¿½Ä±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         PlayerPrefsDataMgr.Instance.SaveData(musicData, "Music");
     }
 
-    //¸Ä±ä±³¾°ÒôÀÖ´óÐ¡
+    //ï¿½Ä±ä±³ï¿½ï¿½ï¿½ï¿½ï¿½Ö´ï¿½Ð¡
     public void ChangeBKValue(float value)
     {
         musicData.bkValue = value;
 
         BKMusic.Instance.ChangeValue(value);
 
-        //´æ´¢¸Ä±äºóµÄÊý¾Ý
+        //ï¿½æ´¢ï¿½Ä±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         PlayerPrefsDataMgr.Instance.SaveData(musicData, "Music");
     }
 
-    //¸Ä±ä±³¾°ÒôÀÖ´óÐ¡
+    //ï¿½Ä±ä±³ï¿½ï¿½ï¿½ï¿½ï¿½Ö´ï¿½Ð¡
     public void ChangeSoundValue(float value)
     {
         musicData.soundValue = value;
-        //´æ´¢¸Ä±äºóµÄÊý¾Ý
+        //ï¿½æ´¢ï¿½Ä±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         PlayerPrefsDataMgr.Instance.SaveData(musicData, "Music");
     }
 }

@@ -2,17 +2,18 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class MusicData : MonoBehaviour
+// çº¯æ•°æ®å¯¹è±¡ï¼Œä¸ä½œä¸ºç»„ä»¶æŒ‚è½½åˆ° GameObjectï¼Œå› æ­¤ä¸ç»§æ‰¿ MonoBehaviourã€‚
+public class MusicData
 {
-    //±³¾°ÒôÀÖÊÇ·ñ¿ªÆô
+    //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½
     public bool isOpenBK;
-    //ÒôĞ§ÊÇ·ñ¿ªÆô
+    //ï¿½ï¿½Ğ§ï¿½Ç·ï¿½ï¿½ï¿½
     public bool isOpenSound;
-    //±³¾°ÒôÀÖ´óĞ¡
+    //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö´ï¿½Ğ¡
     public float bkValue;
-    //ÒôĞ§ÒôÁ¿
+    //ï¿½ï¿½Ğ§ï¿½ï¿½ï¿½ï¿½
     public float soundValue;
 
-    //¼ÓÒ»¸öÊÇ·ñÊÇµÚÒ»´Î¼ÓÔØÊı¾İµÄ±êÊ¶
+    //ï¿½ï¿½Ò»ï¿½ï¿½ï¿½Ç·ï¿½ï¿½Çµï¿½Ò»ï¿½Î¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½İµÄ±ï¿½Ê¶
     public bool notFirst;
 }

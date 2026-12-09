@@ -24,11 +24,15 @@ public class GamePanel : BasePanel<GamePanel>
 
         btnSetting.onClick.AddListener(() =>
         {
+            // 打开设置时暂停游戏，避免玩家在调音量时被敌人攻击。
+            Time.timeScale = 0f;
             SettingPanel.Instance.ShowMe();
         });
 
         btnQuit.onClick.AddListener(() =>
         {
+            // 退出确认面板同样需要暂停，隐藏面板时由 QuitPanel 恢复时间缩放。
+            Time.timeScale = 0f;
             QuitPanel.Instance.ShowMe();
         });
     }

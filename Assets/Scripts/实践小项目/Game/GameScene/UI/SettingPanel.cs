@@ -1,7 +1,4 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class SettingPanel : BasePanel<SettingPanel>
@@ -29,11 +26,8 @@ public class SettingPanel : BasePanel<SettingPanel>
         btnClose.onClick.AddListener(() =>
         {
             HideMe();
-
-            if (SceneManager.GetActiveScene().name == "BeginScene")
-            {
-                BeginPanel.Instance.ShowMe();
-            }
+            // 设置面板由 GamePanel 打开时会把游戏暂停，关闭时恢复。
+            Time.timeScale = 1f;
         });
 
         HideMe();

@@ -17,18 +17,11 @@ Unity 2021.3.34f1c1 tank combat game. The Chinese folder name `实践小项目` 
 
 ### Scene Flow
 
-`BeginScene` (main menu) → `GameScene` (gameplay) ← scene reload on death/respawn. Scene switching uses `SceneManager.LoadScene()`.
+`GameScene` is the only gameplay scene and the build entry point. Death shows `LosePanel`; "Try Again" reloads `GameScene` via `SceneManager.LoadScene()`. The early `BeginScene` IMGUI menu and `CustomGUI` framework were removed when the UI was unified on UGUI; the old implementation remains in git history.
 
-### CustomGUI System (`Assets/Scripts/实践小项目/CustomGUI/`)
+### UI System (`Assets/Scripts/实践小项目/Game/GameScene/UI/`)
 
-A homegrown immediate-mode GUI system built atop Unity's legacy `OnGUI()` (IMGUI). Not Canvas/uGUI.
-
-- **`CustomGUIRoot`** — Entry point. Attach to a GameObject; in `OnGUI()` it gathers all `CustomGUIControl` children via `GetComponentsInChildren<>()` and calls `DrawGUI()` on each. Uses `[ExecuteAlways]` so it also renders in Edit Mode.
-- **`CustomGUIControl`** (abstract) — Base class. Holds a `CustomGUIPos` (position), `GUIContent` (content), and optional `GUIStyle`. Subclasses implement `StyleOffDraw()` and `StyleOnDraw()`.
-- **`CustomGUIPos`** (`[System.Serializable]`, not a MonoBehaviour) — Resolution-adaptive positioning using a 9-point screen-alignment enum (`E_Alignment_Type`) plus a control-center-offset enum. The `Pos` property getter recomputes the final `Rect` each time it's accessed.
-- **Controls**: `CustomGUIButton` (with `UnityAction clickEvent`), `CustomGUILabel`, `CustomGUITexture`, `CustomGUISlider` (horizontal/vertical, fires `changeValue` on change), `CustomGUIToggle` (fires `changeValue` only when value actually changes), `CustomGUIInput` (text field), `CustomGUIToggleGroup` (radio-button mutual exclusion).
-
-All controls use C# events (`event UnityAction<T>`) so external code subscribes in `Start()` — see the panel classes for the pattern.
+The final project uses UGUI only: `GamePanel` (HUD), `SettingPanel`, `LosePanel`, `QuitPanel`, with `BasePanel<T>` providing generic singleton and Canvas sorting-order management.
 
 ### Gameplay System (`Assets/Scripts/实践小项目/Game/`)
 
@@ -54,19 +47,18 @@ All controls use C# events (`event UnityAction<T>`) so external code subscribes 
 
 ### UI Panel System (`Assets/Scripts/实践小项目/Game/`)
 
-- **`BasePanel<T>`** — Generic singleton panel base. `Awake()` sets `instance = this as T`. Provides virtual `ShowMe()`/`HideMe()` via `SetActive`.
-- **`BeginPanel`** — Main menu. Buttons: Begin (loads GameScene), Settings (shows SettingPanel, hides self), Quit (`Application.Quit()`).
-- **`SettingPanel`** — Audio settings. Syncs sliders/toggles with `GameDataMgr.musicData`, delegates changes to `GameDataMgr` methods. On show, calls `UpdatePanelInfo()` to refresh from stored data.
-- **`GamePanel`** — In-game HUD. Shows HP bar (width scaled by `hp/maxHp * hpW`), settings button, quit button (shows `QuitPanel`).
-- **`LosePanel`** — Death screen. "Back" loads BeginScene, "Continue" reloads GameScene. Both restore `Time.timeScale = 1`.
-- **`QuitPanel`** — Confirm quit overlay. `HideMe()` also restores `Time.timeScale = 1`.
+- **`BasePanel<T>`** — Generic singleton panel base. `Awake()` sets `instance = this as T`. Provides virtual `ShowMe()`/`HideMe()` via `SetActive`; `ShowMe()` also increments the Canvas sorting order so the last opened panel is on top.
+- **`SettingPanel`** — Audio settings. Syncs sliders/toggles with `GameDataMgr.musicData`, delegates changes to `GameDataMgr` methods. On show, calls `UpdatePanelInfo()` to refresh from stored data. Opened from `GamePanel` while the game is paused; closing restores `Time.timeScale = 1`.
+- **`GamePanel`** — In-game HUD. Shows HP bar (width scaled by `hp/maxHp`), settings button (pauses and shows `SettingPanel`), quit button (pauses and shows `QuitPanel`).
+- **`LosePanel`** — Death screen. "Exit Game" quits the application; "Try Again" reloads GameScene. Both restore `Time.timeScale = 1`.
+- **`QuitPanel`** — Confirm quit overlay. "Exit Game" quits the application, "Continue"/"Close" hide the panel; `HideMe()` restores `Time.timeScale = 1`.
 - **`BKMusic`** — Singleton on the background music GameObject. `Awake()` captures its `AudioSource`, initializes volume/mute from `GameDataMgr`.
 
 ### Data & Persistence (`Assets/Scripts/PlayerPrefsDataMgr/` and `Assets/Scripts/实践小项目/Game/Data/`)
 
 - **`PlayerPrefsDataMgr`** — Reflection-based serialization to Unity's `PlayerPrefs`. Saves/loads arbitrary objects by key-name convention: `keyName_TypeName_FieldType_FieldName`. Supports `int` (encrypted with +10 offset), `float`, `string`, `bool` (stored as 0/1 int), `IList` (stores count then indexed values), `IDictionary` (stores count then key-value pairs), and nested custom types (recursive). Single private constructor, accessed via `Instance`.
-- **`GameDataMgr`** — Singleton game state manager. Holds `MusicData`. On construction, loads saved music settings via `PlayerPrefsDataMgr`; applies defaults on first run. Provides `OpenOrCloseBKMusic()`, `OpenOrCloseSound()`, `ChangeBKValue()`, `ChangeSoundValue()` — each saves after modifying.
-- **`MusicData`** — Plain data object (accidentally extends `MonoBehaviour` but is used as a POCO). Fields: `isOpenBK`, `isOpenSound`, `bkValue`, `soundValue`, `notFirst`.
+- **`GameDataMgr`** — Pure C# singleton (not a `MonoBehaviour`). Holds `MusicData`. On construction, loads saved music settings via `PlayerPrefsDataMgr`; applies defaults on first run. Provides `OpenOrCloseBKMusic()`, `OpenOrCloseSound()`, `ChangeBKValue()`, `ChangeSoundValue()` — each saves after modifying.
+- **`MusicData`** — Pure data object (no `MonoBehaviour` base). Fields: `isOpenBK`, `isOpenSound`, `bkValue`, `soundValue`, `notFirst`.
 
 ### Third-Party Assets
 
@@ -77,7 +69,7 @@ All controls use C# events (`event UnityAction<T>`) so external code subscribes 
 - **Singletons**: `GameDataMgr`, `PlayerPrefsDataMgr`, `BKMusic`, and all panels via `BasePanel<T>` use the singleton pattern. Panels use `instance = this as T` in `Awake()`.
 - **Collision layers**: The game relies on Unity's trigger system with Tag-based identity checks (`CompareTag("Player")`, `CompareTag("Monster")`, `CompareTag("Cube")`). The bullet's `OnTriggerEnter` uses combined tag checks: `(other.CompareTag("Player") && fatherObj.CompareTag("Monster")) || (other.CompareTag("Monster") && fatherObj.CompareTag("Player"))`.
 - **Audio**: Sound settings aren't applied through an audio mixer — instead, every effect-spawn site manually reads `GameDataMgr.Instance.musicData.soundValue` and `isOpenSound` and sets them on the new `AudioSource`.
-- **Pause**: `Time.timeScale = 0` is used to freeze gameplay on player death; panels restore it to 1 on scene change or resume.
+- **Pause**: `Time.timeScale = 0` is used to freeze gameplay on player death and while the settings/quit panels are open; the panels restore it to 1 on hide or scene reload.
 - **Source file encoding**: Several `.cs` files contain garbled Chinese comments (likely a GBK/UTF-8 mismatch in whatever editor wrote them). The code logic is intact; only comments are affected.
 - **No namespaces**: All scripts are in the global namespace. There are no `using` statements beyond the standard Unity + System + Reflection.
 
@@ -85,6 +77,5 @@ All controls use C# events (`event UnityAction<T>`) so external code subscribes 
 
 | Scene | Purpose |
 |---|---|
-| `Assets/Scenes/BeginScene.unity` | Main menu |
-| `Assets/Scenes/GameScene.unity` | Gameplay |
+| `Assets/Scenes/GameScene.unity` | Gameplay and build entry point |
 | `Assets/Scenes/SampleScene.unity` | Unity default (unused) |
